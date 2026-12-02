@@ -1,6 +1,7 @@
 from datetime import datetime
 from typing import Optional
 
+from pydantic import NaiveDatetime
 from sqlalchemy import Column, Text, UniqueConstraint
 from sqlmodel import Field, Relationship, SQLModel
 
@@ -13,7 +14,7 @@ class User(SQLModel, table=True):
     first_name: str = Field(default="", max_length=120)
     last_name: str = Field(default="", max_length=120)
     niche: Optional[str] = Field(default=None, max_length=200)
-    created_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: NaiveDatetime = Field(default_factory=datetime.utcnow)
 
     farms: list["Farm"] = Relationship(back_populates="owner")
     memberships: list["FarmMembership"] = Relationship(back_populates="user")
@@ -27,7 +28,7 @@ class Farm(SQLModel, table=True):
     latitude: Optional[float] = None
     longitude: Optional[float] = None
     timezone: str = "Asia/Tashkent"
-    created_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: NaiveDatetime = Field(default_factory=datetime.utcnow)
 
     owner: Optional[User] = Relationship(back_populates="farms")
     zones: list["FieldZone"] = Relationship(back_populates="farm", cascade_delete=True)
@@ -43,7 +44,7 @@ class FarmMembership(SQLModel, table=True):
     farm_id: int = Field(foreign_key="farm.id", index=True)
     user_id: int = Field(foreign_key="user.id", index=True)
     role: str = Field(default="manager")
-    created_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: NaiveDatetime = Field(default_factory=datetime.utcnow)
 
     farm: Optional[Farm] = Relationship(back_populates="memberships")
     user: Optional[User] = Relationship(back_populates="memberships")
@@ -76,7 +77,7 @@ class TelemetryReading(SQLModel, table=True):
     metric: str = Field(index=True, max_length=64)
     value: float
     source: str = Field(default="sensor", max_length=32)
-    recorded_at: datetime = Field(default_factory=datetime.utcnow, index=True)
+    recorded_at: NaiveDatetime = Field(default_factory=datetime.utcnow, index=True)
 
     zone: Optional[FieldZone] = Relationship(back_populates="telemetry_readings")
 
@@ -98,9 +99,9 @@ class Task(SQLModel, table=True):
     title: str
     kind: str = "other"
     status: str = "pending"
-    due_at: Optional[datetime] = None
+    due_at: Optional[NaiveDatetime] = None
     description: Optional[str] = Field(default=None, sa_column=Column(Text))
-    created_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: NaiveDatetime = Field(default_factory=datetime.utcnow)
     source: str = "user"
 
     farm: Optional[Farm] = Relationship(back_populates="tasks")
@@ -114,7 +115,7 @@ class AuditLog(SQLModel, table=True):
     entity_type: str = ""
     entity_id: Optional[int] = None
     meta_json: Optional[str] = Field(default=None, sa_column=Column(Text))
-    created_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: NaiveDatetime = Field(default_factory=datetime.utcnow)
 
 
 class Notification(SQLModel, table=True):
@@ -122,6 +123,6 @@ class Notification(SQLModel, table=True):
     user_id: int = Field(foreign_key="user.id", index=True)
     title: str
     body: str = ""
-    read_at: Optional[datetime] = None
+    read_at: Optional[NaiveDatetime] = None
     farm_id: Optional[int] = Field(default=None, foreign_key="farm.id", index=True)
-    created_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: NaiveDatetime = Field(default_factory=datetime.utcnow)
