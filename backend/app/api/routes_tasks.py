@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -63,7 +63,11 @@ def create_task(
         title=body.title.strip(),
         kind=kind,
         status="pending",
-        due_at=body.due_at,
+        due_at=(
+            body.due_at.astimezone(timezone.utc).replace(tzinfo=None)
+            if body.due_at and body.due_at.tzinfo
+            else body.due_at
+        ),
         description=body.description,
         source="user",
     )
